@@ -9,6 +9,7 @@ import io
 import json
 import os
 from pathlib import Path
+import zipfile
 
 import numpy as np
 import pandas as pd
@@ -201,7 +202,7 @@ def plot_class_snr(feats, score, threshold):
 # ──────────────────────────────────────────────────────────────────────────
 # Sidebar
 # ──────────────────────────────────────────────────────────────────────────
-st.sidebar.title("🪐 AkashSetu")
+st.sidebar.title("🪐 AkashSetu - ExoScan-AI")
 st.sidebar.caption("AI-enabled exoplanet detection from TESS light curves")
 
 with st.sidebar.expander("ℹ️ About this app", expanded=False):
@@ -250,12 +251,38 @@ except Exception as exc:
     model_ok = False
     st.error(f"Could not load the trained model at `{MODEL_PATH}`.\n\n{exc}")
 
+@st.cache_data
+def get_sample_inputs_zip():
+    sample_dir = APP_DIR / "public" / "sample-input"
+    if not sample_dir.exists():
+        return None
+    files = [f for f in sample_dir.iterdir() if f.is_file()]
+    if not files:
+        return None
+    zip_buffer = io.BytesIO()
+    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        for file_path in files:
+            zip_file.write(file_path, file_path.name)
+    return zip_buffer.getvalue()
+
+
 st.title("TESS Exoplanet Detection Studio")
 st.caption(
     f"Model: calibrated XGBoost + Random Forest soft-vote ensemble · "
     f"{len(artifact['feature_columns']) if model_ok else '?'} features · "
     f"decision threshold = {artifact['optimal_threshold']:.3f}" if model_ok else ""
 )
+
+zip_data = get_sample_inputs_zip()
+if zip_data:
+    st.download_button(
+        label="📥 Download All Sample Inputs (ZIP)",
+        data=zip_data,
+        file_name="sample_inputs.zip",
+        mime="application/zip",
+        help="Download a ZIP archive containing all sample inputs (FITS files) from public/sample-input."
+    )
+
 
 # ──────────────────────────────────────────────────────────────────────────
 # Acquire time/flux array based on chosen source
