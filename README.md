@@ -1,4 +1,5 @@
 # AkashSetu — TESS Exoplanet Detection Studio (Streamlit)
+[![Live Demo](https://img.shields.io/badge/Live-Demo-brightgreen?style=for-the-badge)](https://vox-rag.streamlit.app/)
 
 A Streamlit front-end for the **Exo-Planet-AkashSetu v4** pipeline
 (Bharatiya Antariksh Hackathon 2026, Challenge 7): AI-enabled detection of
